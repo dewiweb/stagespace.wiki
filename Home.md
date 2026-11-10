@@ -12,6 +12,9 @@ spatialisées (Holophonix, SPAT Revolution, IEM, tout récepteur OSC).
 - **[Plugins WASM](Plugins)** — étendre la palette de nodes avec des
   bundles `.ssx` : installation, sandbox, et guide de développement
   (SDK, manifeste, ABI engine/modifier/composite).
+- **[Setup développeur](Dev-Setup)** — installer l'environnement (Rust,
+  Node, deps système, wasm32) et toutes les commandes de build, test
+  et vérification avant commit.
 
 ## Liens
 
