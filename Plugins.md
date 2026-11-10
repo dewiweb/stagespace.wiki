@@ -40,12 +40,19 @@ Le plugin tourne dans la boucle 60 FPS — garde-fous côté host :
 - **Aucun accès système** : tout module déclarant un import est refusé
 - **Caps zip** : `.ssx` ≤ 64 MB, `manifest.json` ≤ 256 KB,
   `module.wasm` ≤ 16 MB
+- **Params bornés** : JSON de params ≤ 64 KB par appel ; 256 fichiers
+  max par scan du dossier
 
 ---
 
 ## Installer un plugin
 
-Déposer le `.ssx` dans le dossier plugins :
+Deux chemins :
+
+- **+ Import .ssx…** dans la palette du Node Editor — file dialog → copie
+  dans le dossier plugins + rescan (`import_plugin`)
+- **Manuel** : déposer le `.ssx` dans le dossier plugins puis **↻ Rescan**
+  dans la palette (`reload_plugins`)
 
 | OS | Chemin |
 |----|--------|
@@ -53,8 +60,7 @@ Déposer le `.ssx` dans le dossier plugins :
 | macOS | `~/Library/Application Support/com.stagespace.studio/plugins/` |
 | Windows | `%APPDATA%/com.stagespace.studio/plugins/` |
 
-Puis **↻ Rescan** dans la palette du Node Editor (commande
-`reload_plugins`). Le scan est non destructif : un `.ssx` supprimé
+Le scan est non destructif : un `.ssx` supprimé
 désenregistre son plugin, deux fichiers avec le même `id` → erreur
 rapportée (first-wins alphabétique). Les moves déjà compilés gardent
 leur version du plugin — un rescan n'affecte que les compilations
@@ -133,7 +139,6 @@ saisie).
   "kind": "engine",
   "category": "Plugins",
   "description": "…",
-  "ports": { "inputs": ["input", "duration"], "outputs": ["trajectory"] },
   "params": [
     { "key": "scale", "type": "number", "default": 1.0, "min": 0.1, "max": 10, "label": "Scale", "live": true }
   ],
@@ -142,11 +147,13 @@ saisie).
 ```
 
 - `abi_version` : `1` pour `engine`, `2` requis pour `modifier`/`composite`
-- `params[]` : types `number`, `boolean`, `enum`, `vec3`, `text` — rendus
-  automatiquement par le panneau de params de l'UI ; `live: true` =
-  modifiable pendant le playback
-- `ports` : `input`+`duration` (engine), `input` (modifier),
-  `input_a`/`input_b` (composite)
+- `params[]` : types `number`, `boolean`, `enum`, `vec3`, `text`, `string` —
+  rendus automatiquement par le panneau de params de l'UI ; le flag `live`
+  existe dans le contrat mais n'est pas consommé par l'UI actuellement
+- Les **ports** du node sont dérivés du `kind`, pas déclarés dans le
+  manifeste : `input`+`duration` (engine), `input` (modifier),
+  `input_a`/`input_b` (composite). Le champ `ports` présent dans les
+  manifestes d'exemple du repo est ignoré par le loader.
 - `capabilities` : deny par défaut — réservé (`audio`, `osc_in` futurs)
 
 ### 4. Builder + packager
@@ -161,8 +168,9 @@ cargo run --release --features packer --bin stagespace-pack --manifest-path plug
 ```
 
 Un `.ssx` est un zip : `manifest.json` + `module.wasm` (obligatoires),
-`icon.svg` + `README.md` (optionnels). `stagespace-pack --check manifest.json`
-valide un manifeste sans packager.
+`icon.svg` + `README.md` (optionnels — l'icône n'est pas encore affichée
+dans la palette). `stagespace-pack --check manifest.json` valide un
+manifeste sans packager.
 
 ### 5. Tester
 
