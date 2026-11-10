@@ -49,8 +49,10 @@ Le plugin tourne dans la boucle 60 FPS — garde-fous côté host :
 
 Deux chemins :
 
-- **+ Import .ssx…** dans la palette du Node Editor — file dialog → copie
-  dans le dossier plugins + rescan (`import_plugin`)
+- **+ Import .ssx…** dans la palette du Node Editor — file dialog →
+  validation du bundle **avant** copie dans le dossier plugins + rescan
+  (`import_plugin`) ; bundle invalide ou `id` déjà installé → refus, aucun
+  reliquat dans le dossier
 - **Manuel** : déposer le `.ssx` dans le dossier plugins puis **↻ Rescan**
   dans la palette (`reload_plugins`)
 
