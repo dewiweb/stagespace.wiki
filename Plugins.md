@@ -161,8 +161,8 @@ cargo run --release --features packer --bin stagespace-pack --manifest-path plug
 ```
 
 Un `.ssx` est un zip : `manifest.json` + `module.wasm` (obligatoires),
-`icon.svg` + `README.md` (optionnels). `stagespace-pack --check` valide
-un bundle existant.
+`icon.svg` + `README.md` (optionnels). `stagespace-pack --check manifest.json`
+valide un manifeste sans packager.
 
 ### 5. Tester
 
