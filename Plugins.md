@@ -1,81 +1,81 @@
-# Plugins WASM — étendre STAGESPACE sans recompiler
+# WASM Plugins — extend STAGESPACE without recompiling
 
-STAGESPACE supporte des **nodes custom** écrits en Rust (ou tout langage
-compilant vers `wasm32-unknown-unknown`), packagés en bundles `.ssx` et
-chargés à chaud — le graphe, les cues et le format `.hfg` restent inchangés.
+STAGESPACE supports **custom nodes** written in Rust (or any language
+compiling to `wasm32-unknown-unknown`), packaged as `.ssx` bundles and
+hot-loaded — the graph, cues and `.hfg` format are unchanged.
 
 ```
-code Rust → wasm32 → stagespace-pack → mon_plugin.ssx → dossier plugins → node Plugin
+Rust code → wasm32 → stagespace-pack → my_plugin.ssx → plugins folder → Plugin node
 ```
 
 ## Concepts
 
-Un plugin est un module WebAssembly **sandboxé** (wasmtime, pas de WASI,
-zéro import) qui implémente la même fonction pure `f(t)` que les moteurs
-natifs. Il apparaît dans la palette sous la catégorie **Plugins** et
-s'utilise via le node `Plugin` (`params.plugin_id` = l'`id` du manifeste).
+A plugin is a **sandboxed** WebAssembly module (wasmtime, no WASI,
+zero imports) implementing the same pure `f(t)` function as the
+native engines. It appears in the palette under the **Plugins** category and
+is used via the `Plugin` node (`params.plugin_id` = the manifest `id`).
 
-Trois **kinds**, selon le rôle du node dans le graphe :
+Three **kinds**, depending on the node's role in the graph:
 
-| `kind` | Entrées | Rôle | Équivalent natif |
+| `kind` | Inputs | Role | Native equivalent |
 |--------|---------|------|------------------|
-| `engine` | `input` (Objects) + `duration` | source de trajectoire `f(t)` | `Circular`, `Spiral`… |
-| `modifier` | 1 trajectoire (`input`) | wrap l'upstream | `Scale`, `Offset`… |
-| `composite` | 2 trajectoires (`input_a`/`input_b`) | combine deux upstreams | `Mix`… |
+| `engine` | `input` (Objects) + `duration` | `f(t)` trajectory source | `Circular`, `Spiral`… |
+| `modifier` | 1 trajectory (`input`) | wraps the upstream | `Scale`, `Offset`… |
+| `composite` | 2 trajectories (`input_a`/`input_b`) | combines two upstreams | `Mix`… |
 
-Les upstreams sont passés au guest via un buffer mémoire
-(`plugin_inputs_ptr`, ABI v2) — aucun host-callback, le plugin reste sans
-imports.
+Upstreams are passed to the guest via a memory buffer
+(`plugin_inputs_ptr`, ABI v2) — no host-callback, the plugin stays
+import-free.
 
-### Sécurité / temps réel
+### Security / real time
 
-Le plugin tourne dans la boucle 60 FPS — garde-fous côté host :
+The plugin runs in the 60 FPS loop — host-side guardrails:
 
-- **Fuel** : ~100k instructions par appel — une boucle infinie trap au
-  lieu de geler le runtime
-- **Trap** (panic, OOB, fuel épuisé) → position `(0,0,0)` pour la frame,
-  erreur loguée une fois — jamais de propagation au worker
-- **Mémoire bornée** : 32 MiB max, `memory.grow` limité, modules
-  memory64/shared rejetés au load
-- **Aucun accès système** : tout module déclarant un import est refusé
-- **Caps zip** : `.ssx` ≤ 64 MB, `manifest.json` ≤ 256 KB,
+- **Fuel**: ~100k instructions per call — an infinite loop traps
+  instead of freezing the runtime
+- **Trap** (panic, OOB, fuel exhausted) → `(0,0,0)` position for the frame,
+  error logged once — never propagates to the worker
+- **Bounded memory**: 32 MiB max, limited `memory.grow`,
+  memory64/shared modules rejected at load
+- **No system access**: any module declaring an import is refused
+- **Zip caps**: `.ssx` ≤ 64 MB, `manifest.json` ≤ 256 KB,
   `module.wasm` ≤ 16 MB
-- **Params bornés** : JSON de params ≤ 64 KB par appel ; 256 fichiers
-  max par scan du dossier
+- **Bounded params**: params JSON ≤ 64 KB per call; 256 files
+  max per folder scan
 
 ---
 
-## Installer un plugin
+## Installing a plugin
 
-Deux chemins :
+Two paths:
 
-- **+ Import .ssx…** dans la palette du Node Editor — file dialog →
-  validation du bundle **avant** copie dans le dossier plugins + rescan
-  (`import_plugin`) ; bundle invalide ou `id` déjà installé → refus, aucun
-  reliquat dans le dossier
-- **Manuel** : déposer le `.ssx` dans le dossier plugins puis **↻ Rescan**
-  dans la palette (`reload_plugins`)
+- **+ Import .ssx…** in the Node Editor palette — file dialog →
+  bundle validation **before** copying to the plugins folder + rescan
+  (`import_plugin`); invalid bundle or already-installed `id` → refused,
+  no residue in the folder
+- **Manual**: drop the `.ssx` into the plugins folder then **↻ Rescan**
+  in the palette (`reload_plugins`)
 
-| OS | Chemin |
+| OS | Path |
 |----|--------|
 | Linux | `~/.local/share/com.stagespace.studio/plugins/` |
 | macOS | `~/Library/Application Support/com.stagespace.studio/plugins/` |
 | Windows | `%APPDATA%/com.stagespace.studio/plugins/` |
 
-Le scan est non destructif : un `.ssx` supprimé
-désenregistre son plugin, deux fichiers avec le même `id` → erreur
-rapportée (first-wins alphabétique). Les moves déjà compilés gardent
-leur version du plugin — un rescan n'affecte que les compilations
-futures.
+The scan is non-destructive: a deleted `.ssx`
+unregisters its plugin; two files with the same `id` → reported
+error (alphabetical first-wins). Already-compiled moves keep
+their plugin version — a rescan only affects future
+compilations.
 
 ---
 
-## Développer un plugin
+## Developing a plugin
 
-Le repo fournit le crate **`plugin-sdk/`** (SDK invité + CLI
-`stagespace-pack`) et trois exemples dans **`plugin-examples/`**.
+The repo ships the **`plugin-sdk/`** crate (guest SDK +
+`stagespace-pack` CLI) and three examples in **`plugin-examples/`**.
 
-### 1. Créer le crate
+### 1. Create the crate
 
 ```toml
 # Cargo.toml
@@ -92,15 +92,15 @@ opt-level = "s"
 panic = "abort"
 ```
 
-### 2. Écrire la fonction
+### 2. Write the function
 
-**Engine** (source `f(t)`) — macro `stagespace_plugin!` :
+**Engine** (`f(t)` source) — `stagespace_plugin!` macro:
 
 ```rust
 use stagespace_plugin_sdk::{get_f64, stagespace_plugin};
 
-/// t = temps (s), i = index objet, n = n_objects, d = duration du graphe.
-/// params = JSON des params du node (ceux du manifeste + plugin_id).
+/// t = time (s), i = object index, n = n_objects, d = graph duration.
+/// params = the node's params JSON (manifest params + plugin_id).
 fn position(t: f64, i: usize, n: usize, d: f64, params: &serde_json::Value) -> (f64, f64, f64) {
     let radius = get_f64(params, "radius", 1.0);
     let phase = 2.0 * std::f64::consts::PI * (t / d.max(f64::EPSILON) + i as f64 / n.max(1) as f64);
@@ -110,8 +110,8 @@ fn position(t: f64, i: usize, n: usize, d: f64, params: &serde_json::Value) -> (
 stagespace_plugin!(position);
 ```
 
-**Modifier** (ABI v2) — reçoit la position upstream, macro
-`stagespace_plugin_modifier!` :
+**Modifier** (ABI v2) — receives the upstream position,
+`stagespace_plugin_modifier!` macro:
 
 ```rust
 fn position(t: f64, i: usize, n: usize, d: f64, params: &serde_json::Value,
@@ -122,14 +122,13 @@ fn position(t: f64, i: usize, n: usize, d: f64, params: &serde_json::Value,
 stagespace_plugin_modifier!(position);
 ```
 
-**Composite** (ABI v2) — deux upstreams `a`/`b`, macro
-`stagespace_plugin_composite!` (voir `plugin-examples/morph`).
+**Composite** (ABI v2) — two upstreams `a`/`b`,
+`stagespace_plugin_composite!` macro (see `plugin-examples/morph`).
 
-Helpers SDK : `get_f64` / `get_bool` / `get_str` — toujours fournir un
-défaut (les params peuvent être absents : vieux graphes, valeur non
-saisie).
+SDK helpers: `get_f64` / `get_bool` / `get_str` — always provide a
+default (params may be absent: old graphs, unset value).
 
-### 3. Le manifeste
+### 3. The manifest
 
 ```json
 {
@@ -148,20 +147,20 @@ saisie).
 }
 ```
 
-- `abi_version` : `1` pour `engine`, `2` requis pour `modifier`/`composite`
-- `params[]` : types `number`, `boolean`, `enum`, `vec3`, `text`, `string` —
-  rendus automatiquement par le panneau de params de l'UI ; le flag `live`
-  existe dans le contrat mais n'est pas consommé par l'UI actuellement
-- Les **ports** du node sont dérivés du `kind`, pas déclarés dans le
-  manifeste : `input`+`duration` (engine), `input` (modifier),
-  `input_a`/`input_b` (composite). Le champ `ports` présent dans les
-  manifestes d'exemple du repo est ignoré par le loader.
-- `capabilities` : deny par défaut — réservé (`audio`, `osc_in` futurs)
+- `abi_version`: `1` for `engine`, `2` required for `modifier`/`composite`
+- `params[]`: types `number`, `boolean`, `enum`, `vec3`, `text`, `string` —
+  automatically rendered by the UI params panel; the `live`
+  flag exists in the contract but isn't consumed by the UI currently
+- The node's **ports** are derived from the `kind`, not declared in the
+  manifest: `input`+`duration` (engine), `input` (modifier),
+  `input_a`/`input_b` (composite). The `ports` field present in the
+  repo's example manifests is ignored by the loader.
+- `capabilities`: deny by default — reserved (`audio`, `osc_in` future)
 
-### 4. Builder + packager
+### 4. Build + package
 
 ```bash
-rustup target add wasm32-unknown-unknown   # une fois
+rustup target add wasm32-unknown-unknown   # once
 cargo build --release --target wasm32-unknown-unknown
 
 cargo run --release --features packer --bin stagespace-pack --manifest-path plugin-sdk/Cargo.toml -- \
@@ -169,51 +168,51 @@ cargo run --release --features packer --bin stagespace-pack --manifest-path plug
     -o mon_plugin.ssx
 ```
 
-Un `.ssx` est un zip : `manifest.json` + `module.wasm` (obligatoires),
-`icon.svg` + `README.md` (optionnels — l'icône n'est pas encore affichée
-dans la palette). `stagespace-pack --check manifest.json` valide un
-manifeste sans packager.
+An `.ssx` is a zip: `manifest.json` + `module.wasm` (required),
+`icon.svg` + `README.md` (optional — the icon isn't yet displayed
+in the palette). `stagespace-pack --check manifest.json` validates a
+manifest without packaging.
 
-### 5. Tester
+### 5. Test
 
-Déposer le `.ssx` dans le dossier plugins, Rescan, puis dans un
-sub-graph :
+Drop the `.ssx` into the plugins folder, Rescan, then in a
+sub-graph:
 
 ```
 Objects → Plugin { plugin_id: "mon-plugin", … } → Output
 Duration ─────────────────────────────────────────┘
 ```
 
-## Règles d'un bon plugin
+## Rules of a good plugin
 
-- **Déterministe** : mêmes entrées → même sortie (le runtime échantillonne
-  en parallèle)
-- **Pas d'état mutable global** au-delà des buffers ABI
-- **Rapide** : appelé à 60 FPS × n_objects — > ~100k instructions = tué
-  par le fuel
-- **Retours finis** : `NaN`/`inf` → convertis en `(0,0,0)` par l'host,
-  mais c'est un bug
-- **Params robustes** : défauts systématiques via `get_f64`/`get_bool`/`get_str`
+- **Deterministic**: same inputs → same output (the runtime samples
+  in parallel)
+- **No mutable global state** beyond the ABI buffers
+- **Fast**: called at 60 FPS × n_objects — > ~100k instructions = killed
+  by fuel
+- **Finite returns**: `NaN`/`inf` → converted to `(0,0,0)` by the host,
+  but it's a bug
+- **Robust params**: systematic defaults via `get_f64`/`get_bool`/`get_str`
 
-## Exemples fournis
+## Provided examples
 
-| Plugin | Kind | Démontre |
+| Plugin | Kind | Demonstrates |
 |--------|------|----------|
-| `lemniscate` | engine | pipeline complet SDK→wasm→`.ssx`, params live |
-| `wobble` | modifier | lecture de l'upstream via `plugin_inputs_ptr` |
-| `morph` | composite | blend de 2 trajectoires (ports A/B) |
+| `lemniscate` | engine | complete SDK→wasm→`.ssx` pipeline, live params |
+| `wobble` | modifier | reading the upstream via `plugin_inputs_ptr` |
+| `morph` | composite | blending 2 trajectories (A/B ports) |
 
-## Limites actuelles
+## Current limitations
 
-- Pas de host functions (`log`, `audio`, `osc_in`) — `capabilities` réservé
-- Pas de hot-reload pendant le playback (les moves actifs gardent leur
-  snapshot compilé)
-- Pas de marketplace ni signature de bundles — n'installez que des
-  plugins de confiance
+- No host functions (`log`, `audio`, `osc_in`) — `capabilities` reserved
+- No hot-reload during playback (active moves keep their
+  compiled snapshot)
+- No marketplace or bundle signing — only install plugins
+  you trust
 
-## Références
+## References
 
-- Spec complète : [`docs/PLUGINS_WASM.md`](https://github.com/dewiweb/stagespace/blob/main/docs/PLUGINS_WASM.md)
-- SDK : [`plugin-sdk/`](https://github.com/dewiweb/stagespace/tree/main/plugin-sdk)
-- Exemples : [`plugin-examples/`](https://github.com/dewiweb/stagespace/tree/main/plugin-examples)
-- Host : [`rust-engines/src/plugins/`](https://github.com/dewiweb/stagespace/tree/main/rust-engines/src/plugins)
+- Full spec: [`docs/PLUGINS_WASM.md`](https://github.com/dewiweb/stagespace/blob/main/docs/PLUGINS_WASM.md)
+- SDK: [`plugin-sdk/`](https://github.com/dewiweb/stagespace/tree/main/plugin-sdk)
+- Examples: [`plugin-examples/`](https://github.com/dewiweb/stagespace/tree/main/plugin-examples)
+- Host: [`rust-engines/src/plugins/`](https://github.com/dewiweb/stagespace/tree/main/rust-engines/src/plugins)

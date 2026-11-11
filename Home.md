@@ -1,22 +1,22 @@
 # STAGESPACE — Wiki
 
-Moteur de trajectoires spatiales temps réel piloté par graphe de nœuds,
-compilé en fonctions continues `f(t)` — contrôle OSC de sources audio
-spatialisées (Holophonix, SPAT Revolution, IEM, tout récepteur OSC).
+Real-time spatial trajectory engine driven by a node graph,
+compiled into continuous functions `f(t)` — OSC control of spatialized
+audio sources (Holophonix, SPAT Revolution, IEM, any OSC receiver).
 
 ## Documentation
 
-- **[Manuel utilisateur](User-Manual)** — guide complet : premiers pas,
+- **[User manual](User-Manual)** — complete guide: getting started,
   surfaces (Atelier / Conduite / Jeu), cues, OSC show-control, mappings,
-  sécurité live, dépannage, référence des nœuds et settings.
-- **[Plugins WASM](Plugins)** — étendre la palette de nodes avec des
-  bundles `.ssx` : installation, sandbox, et guide de développement
-  (SDK, manifeste, ABI engine/modifier/composite).
-- **[Setup développeur](Dev-Setup)** — installer l'environnement (Rust,
-  Node, deps système, wasm32) et toutes les commandes de build, test
-  et vérification avant commit.
+  live safety, troubleshooting, node and settings reference.
+- **[WASM Plugins](Plugins)** — extend the node palette with
+  `.ssx` bundles: installation, sandboxing, and the development guide
+  (SDK, manifest, engine/modifier/composite ABI).
+- **[Developer setup](Dev-Setup)** — install the environment (Rust,
+  Node, system deps, wasm32) and all build, test
+  and pre-commit verification commands.
 
-## Liens
+## Links
 
 - [Repo](https://github.com/dewiweb/stagespace) ·
   [Releases](https://github.com/dewiweb/stagespace/releases) ·
