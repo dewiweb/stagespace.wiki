@@ -15,6 +15,8 @@ audio sources (Holophonix, SPAT Revolution, IEM, any OSC receiver).
 - **[Developer setup](Dev-Setup)** — install the environment (Rust,
   Node, system deps, wasm32) and all build, test
   and pre-commit verification commands.
+- **[Docs index (repo)](https://github.com/dewiweb/stagespace/blob/main/docs/README.md)** —
+  architecture, roadmaps, audits and plans, with per-doc status.
 
 ## Links
 
