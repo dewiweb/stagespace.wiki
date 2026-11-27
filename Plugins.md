@@ -2,7 +2,8 @@
 
 STAGESPACE supports **custom nodes** written in Rust (or any language
 compiling to `wasm32-unknown-unknown`), packaged as `.ssx` bundles and
-hot-loaded — the graph, cues and `.hfg` format are unchanged.
+hot-loaded — the graph, cues and `.hfg` format are unchanged. The shipped
+host (`stagespace-engines` **0.5.2**) implements **ABI v2**.
 
 ```
 Rust code → wasm32 → stagespace-pack → my_plugin.ssx → plugins folder → Plugin node
@@ -169,9 +170,9 @@ cargo run --release --features packer --bin stagespace-pack --manifest-path plug
 ```
 
 An `.ssx` is a zip: `manifest.json` + `module.wasm` (required),
-`icon.svg` + `README.md` (optional — the icon isn't yet displayed
-in the palette). `stagespace-pack --check manifest.json` validates a
-manifest without packaging.
+`icon.svg` + `README.md` (optional, reserved — neither is read by the
+host yet; the icon isn't displayed in the palette). `stagespace-pack
+--check manifest.json` validates a manifest without packaging.
 
 ### 5. Test
 

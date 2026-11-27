@@ -1,9 +1,9 @@
 # Developer setup — installing the environment and useful commands
 
 Environment required to contribute to STAGESPACE: **stable Rust ≥ 1.88**,
-**Node.js ≥ 22.12** (puppeteer requires it for e2e; the strict CI minimum
-is 20), the **wasm32** toolchain for plugins, and the
-WebKitGTK/ALSA system libs for Tauri.
+**Node.js ≥ 24** (`.nvmrc`; identical to the CI `setup-node` version), the
+**wasm32** toolchain for plugins, and the WebKitGTK/ALSA system libs for
+Tauri.
 
 ## 1. System dependencies
 
@@ -42,7 +42,7 @@ rustup target add wasm32-unknown-unknown   # required to build plugins
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 source ~/.bashrc
-nvm install 22 && nvm alias default 22
+nvm install 24 && nvm alias default 24
 ```
 
 ## 4. npm dependencies
@@ -74,7 +74,7 @@ but the local npm is the supported path (`tauri-app/package.json`).
 ```bash
 cd rust-engines
 cargo build
-cargo test --lib                              # full suite (~520 tests)
+cargo test --lib                              # full suite (606 tests)
 cargo test --lib plugin                       # WASM plugin host only
 cargo clippy --all-targets -- -D warnings
 cargo fmt -- --check
@@ -90,7 +90,8 @@ cargo fmt -- --check
 
 # Workflow testing CLI
 cargo build --bin stagespace-cli
-bash tests/e2e_cli_test.sh                    # E2E tests (~125)
+cargo clippy --bin stagespace-cli -- -D warnings
+bash tests/e2e_cli_test.sh                    # E2E tests (~100 assertions)
 ```
 
 ### Frontend
@@ -98,7 +99,7 @@ bash tests/e2e_cli_test.sh                    # E2E tests (~125)
 ```bash
 cd tauri-app/frontend
 npm run dev            # Vite server
-npm test               # vitest (~400 tests)
+npm test               # vitest (633 tests)
 npm run lint
 npx tsc -b             # typecheck (--noEmit is vacuous on this tsconfig)
 npm run build          # tsc -b && vite build
